@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Backrooms — 后室</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --yellow: #c8a84e;
+    --yellow-dim: #8a7233;
+    --yellow-bright: #e8c95a;
+    --dark: #0a0a08;
+    --dark-card: #121210;
+    --text: #d4cbb8;
+    --text-dim: #8a8474;
+    --red: #a83232;
+    --purple: #6a3d8a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ===== VHS Scanline Overlay ===== */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--yellow-dim); border-radius: 3px; }
+
+  /* ===== Navigation ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 3rem;
+    background: rgba(10,10,8,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    border-bottom: 1px solid rgba(200,168,78,0.15);
+    transition: all 0.3s;
+  }
+  nav.scrolled { padding: 0.6rem 3rem; background: rgba(10,10,8,0.95); }
+  .nav-logo {
+    font-family: 'Special Elite', cursive;
+    font-size: 1.2rem;
+    color: var(--yellow);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--yellow); }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 80%, rgba(200,168,78,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 20%, rgba(106,61,138,0.04) 0%, transparent 50%),
+      var(--dark);
+  }
+  .hero-noise {
+    position: absolute; inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+    animation: noiseShift 8s steps(10) infinite;
+  }
+  @keyframes noiseShift {
+    0%   { transform: translate(0, 0); }
+    10%  { transform: translate(-5px, 3px); }
+    20%  { transform: translate(3px, -2px); }
+    30%  { transform: translate(-3px, 5px); }
+    40%  { transform: translate(5px, -5px); }
+    50%  { transform: translate(-2px, 2px); }
+    60%  { transform: translate(4px, -3px); }
+    70%  { transform: translate(-5px, 4px); }
+    80%  { transform: translate(2px, -4px); }
+    90%  { transform: translate(-4px, 3px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+  .hero-title {
+    font-family: 'Special Elite', cursive;
+    font-size: clamp(3rem, 8vw, 7rem);
+    color: var(--yellow);
+    letter-spacing: 10px;
+    text-transform: uppercase;
+    text-shadow:
+      0 0 40px rgba(200,168,78,0.3),
+      0 0 80px rgba(200,168,78,0.1);
+    animation: titleFlicker 4s ease-in-out infinite alternate;
+  }
+  @keyframes titleFlicker {
+    0%, 90%, 100% { opacity: 1; }
+    92% { opacity: 0.85; }
+    94% { opacity: 1; }
+    96% { opacity: 0.9; }
+    98% { opacity: 1; }
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    margin-top: 1.5rem;
+    letter-spacing: 4px;
+    font-weight: 300;
+  }
+  .hero-tagline {
+    font-size: 0.9rem;
+    color: var(--red);
+    margin-top: 2.5rem;
+    font-style: italic;
+    opacity: 0.8;
+    max-width: 500px;
+    line-height: 1.8;
+  }
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .hero-scroll svg { width: 28px; height: 28px; stroke: var(--yellow-dim); }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+  }
+
+  /* ===== Sections ===== */
+  section { padding: 6rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-family: 'Special Elite', cursive;
+    font-size: 0.75rem;
+    color: var(--yellow-dim);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: 2rem;
+    color: var(--yellow);
+    font-weight: 700;
+    margin-bottom: 2rem;
+    position: relative;
+    display: inline-block;
+  }
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 0;
+    width: 60px; height: 2px;
+    background: var(--yellow-dim);
+  }
+
+  /* ===== Story ===== */
+  .story-text {
+    max-width: 700px;
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 2;
+  }
+  .story-text em { color: var(--yellow); font-style: normal; }
+  .story-warning {
+    margin-top: 2rem;
+    padding: 1.2rem 1.5rem;
+    border-left: 3px solid var(--red);
+    background: rgba(168,50,50,0.06);
+    font-size: 0.9rem;
+    color: var(--red);
+    font-style: italic;
+  }
+
+  /* ===== Features Grid ===== */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .feature-card {
+    background: var(--dark-card);
+    border: 1px solid rgba(200,168,78,0.1);
+    border-radius: 4px;
+    padding: 2rem;
+    transition: all 0.35s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--yellow-dim), transparent);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .feature-card:hover {
+    border-color: rgba(200,168,78,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .feature-card h3 {
+    font-size: 1rem;
+    color: var(--yellow);
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+  }
+  .feature-card p {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ===== Levels ===== */
+  .levels-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .level-item {
+    background: var(--dark-card);
+    border: 1px solid rgba(200,168,78,0.08);
+    border-radius: 4px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .level-item:hover {
+    border-color: rgba(200,168,78,0.25);
+    background: rgba(200,168,78,0.04);
+  }
+  .level-num {
+    font-family: 'Special Elite', cursive;
+    font-size: 2rem;
+    color: var(--yellow);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .level-name {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .level-desc {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 0.5rem;
+    opacity: 0.7;
+    line-height: 1.5;
+  }
+
+  /* ===== Controls ===== */
+  .controls-table {
+    width: 100%;
+    max-width: 600px;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+  .controls-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(200,168,78,0.08);
+    font-size: 0.9rem;
+  }
+  .controls-table td:first-child {
+    font-family: 'Special Elite', cursive;
+    color: var(--yellow);
+    width: 160px;
+    letter-spacing: 1px;
+  }
+  .controls-table td:last-child { color: var(--text-dim); }
+  .key-badge {
+    display: inline-block;
+    background: rgba(200,168,78,0.1);
+    border: 1px solid rgba(200,168,78,0.25);
+    border-radius: 4px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--yellow);
+    font-family: monospace;
+  }
+
+  /* ===== Items ===== */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .item-card {
+    background: var(--dark-card);
+    border: 1px solid rgba(200,168,78,0.08);
+    border-radius: 4px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.3s;
+  }
+  .item-card:hover { border-color: rgba(200,168,78,0.25); }
+  .item-icon-wrap {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(200,168,78,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .item-info h4 {
+    font-size: 0.9rem;
+    color: var(--yellow);
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+  .item-info p {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  /* ===== Download ===== */
+  .download-section {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+  }
+  .download-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(200,168,78,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: linear-gradient(135deg, var(--yellow-dim), var(--yellow));
+    color: var(--dark);
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 1rem 3rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 2rem;
+  }
+  .download-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--yellow), var(--yellow-bright));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .download-btn:hover::before { opacity: 1; }
+  .download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200,168,78,0.3);
+  }
+  .download-btn span { position: relative; z-index: 1; }
+  .download-btn svg { position: relative; z-index: 1; }
+
+  .download-info {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 2;
+  }
+
+  .sys-req {
+    margin-top: 3rem;
+    text-align: left;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .sys-req h3 {
+    font-size: 0.9rem;
+    color: var(--yellow-dim);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .sys-req-list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sys-req-list li {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    display: flex;
+    gap: 0.5rem;
+  }
+  .sys-req-list li strong {
+    color: var(--text);
+    min-width: 80px;
+    font-weight: 400;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(200,168,78,0.08);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ===== Scroll Animations ===== */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    nav { padding: 0.8rem 1.5rem; }
+    .nav-links { gap: 1rem; }
+    .nav-links a { font-size: 0.75rem; }
+    section { padding: 4rem 1.5rem; }
+    .hero-title { letter-spacing: 5px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .levels-list { grid-template-columns: repeat(2, 1fr); }
+    .controls-table td:first-child { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <div class="nav-logo">The Backrooms</div>
+  <ul class="nav-links">
+    <li><a href="#story">故事</a></li>
+    <li><a href="#features">特色</a></li>
+    <li><a href="#levels">关卡</a></li>
+    <li><a href="#controls">操控</a></li>
+    <li><a href="#download">下载</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">The Backrooms</h1>
+    <p class="hero-sub">后&emsp;室</p>
+    <p class="hero-tagline">
+      "如果你在现实世界中不小心 '切出' 了边界，<br>
+      你便会坠入后室——<br>
+      那里只有潮湿的旧地毯、单调的黄色墙壁，<br>
+      以及无尽的荧光灯嗡嗡声……"
+    </p>
+  </div>
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</header>
+
+<!-- Story -->
+<section id="story" class="fade-in">
+  <div class="section-label">// LORE</div>
+  <h2 class="section-title">关于后室</h2>
+  <div class="story-text">
+    <p>
+      后室是一个由<em>无限重复的空间</em>构成的异次元维度。
+      潮湿泛黄的地毯、千篇一律的黄色墙纸、天花板上永不停歇的荧光灯——
+      这些看似平凡的元素构成了一个令人窒息的<em>阈限空间</em>。
+    </p>
+    <br>
+    <p>
+      在这个世界里，你将穿越多个截然不同的层级。
+      从经典的 Level 0 黄色迷宫，到黑暗的停车场 Level 6，
+      再到诡异的游泳池 Level 37 与神秘的 Level 189……
+      每一层都有它独特的<em>规则与危险</em>。
+    </p>
+    <br>
+    <p>
+      搜集物资、管理体力与理智、躲避实体——
+      然后，试着找到回家的路。
+    </p>
+    <div class="story-warning">
+      ⚠ 请注意：你并不是这里唯一的居民。有些东西……在黑暗中注视着你。
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="fade-in">
+  <div class="section-label">// FEATURES</div>
+  <h2 class="section-title">游戏特色</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🏚️</span>
+      <h3>程序化关卡生成</h3>
+      <p>6 个独特层级，每次游玩体验不同。从经典黄色迷宫到黑暗停车场，探索每个层级的秘密与出口。</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💀</span>
+      <h3>实体与威胁</h3>
+      <p>微笑者 (Smiler) 等恐怖实体潜伏在暗处。保持警惕，它们会被声音和光线吸引。</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🧠</span>
+      <h3>理智与体力系统</h3>
+      <p>在黑暗中理智会缓慢下降，体力在奔跑时不断消耗。合理管理资源才能生存下去。</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎒</span>
+      <h3>道具与背包</h3>
+      <p>杏仁水恢复理智，能量饮料补充体力。最多携带 10 件物品，双手装备槽让你随时使用关键道具。</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📹</span>
+      <h3>VHS 复古滤镜</h3>
+      <p>全屏 VHS 录像带后处理效果，扫描线、色差、噪点——完美还原 90 年代恐怖录像带的质感。</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎮</span>
+      <h3>沉浸式第一人称</h3>
+      <p>手持摄像机风格的镜头晃动、动态 FOV、脚步动画——打造身临其境的第一人称恐怖体验。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Levels -->
+<section id="levels" class="fade-in">
+  <div class="section-label">// LEVELS</div>
+  <h2 class="section-title">层级一览</h2>
+  <div class="levels-list">
+    <div class="level-item">
+      <span class="level-num">0</span>
+      <span class="level-name">The Lobby</span>
+      <p class="level-desc">黄色迷宫<br>起始之地</p>
+    </div>
+    <div class="level-item">
+      <span class="level-num">1</span>
+      <span class="level-name">Habitable Zone</span>
+      <p class="level-desc">宜居地带<br>暗藏危机</p>
+    </div>
+    <div class="level-item">
+      <span class="level-num">6</span>
+      <span class="level-name">Lights Out</span>
+      <p class="level-desc">熄灯停车场<br>极度黑暗</p>
+    </div>
+    <div class="level-item">
+      <span class="level-num">37</span>
+      <span class="level-name">Sublimity</span>
+      <p class="level-desc">无尽泳池<br>诡异宁静</p>
+    </div>
+    <div class="level-item">
+      <span class="level-num">108</span>
+      <span class="level-name">The Fields</span>
+      <p class="level-desc">诡异麦田<br>迷雾弥漫</p>
+    </div>
+    <div class="level-item">
+      <span class="level-num">189</span>
+      <span class="level-name">?</span>
+      <p class="level-desc">未知层级<br>??? </p>
+    </div>
+  </div>
+</section>
+
+<!-- Items -->
+<section id="items" class="fade-in">
+  <div class="section-label">// ITEMS</div>
+  <h2 class="section-title">道具图鉴</h2>
+  <div class="items-grid">
+    <div class="item-card">
+      <div class="item-icon-wrap">💧</div>
+      <div class="item-info">
+        <h4>Almond Water · 杏仁水</h4>
+        <p>恢复 20 点理智值</p>
+      </div>
+    </div>
+    <div class="item-card">
+      <div class="item-icon-wrap">⚡</div>
+      <div class="item-info">
+        <h4>Energy Drink · 能量饮料</h4>
+        <p>恢复 30 点体力值</p>
+      </div>
+    </div>
+    <div class="item-card">
+      <div class="item-icon-wrap">🩹</div>
+      <div class="item-info">
+        <h4>First Aid Kit · 急救包</h4>
+        <p>恢复 50 体力 + 10 理智</p>
+      </div>
+    </div>
+    <div class="item-card">
+      <div class="item-icon-wrap">🔦</div>
+      <div class="item-info">
+        <h4>Flashlight · 手电筒</h4>
+        <p>永久道具，照亮黑暗区域</p>
+      </div>
+    </div>
+    <div class="item-card">
+      <div class="item-icon-wrap">🔑</div>
+      <div class="item-info">
+        <h4>Key · 钥匙</h4>
+        <p>打开特定的门锁</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Controls -->
+<section id="controls" class="fade-in">
+  <div class="section-label">// CONTROLS</div>
+  <h2 class="section-title">操控方式</h2>
+  <table class="controls-table">
+    <tr><td><span class="key-badge">W A S D</span></td><td>移动</td></tr>
+    <tr><td><span class="key-badge">Space</span></td><td>跳跃</td></tr>
+    <tr><td><span class="key-badge">Shift</span></td><td>奔跑（消耗体力）</td></tr>
+    <tr><td><span class="key-badge">E</span></td><td>交互 / 拾取道具</td></tr>
+    <tr><td><span class="key-badge">Tab</span></td><td>打开背包</td></tr>
+    <tr><td><span class="key-badge">鼠标左键</span></td><td>使用右手道具</td></tr>
+    <tr><td><span class="key-badge">鼠标中键</span></td><td>使用左手道具</td></tr>
+    <tr><td><span class="key-badge">Ctrl + 滚轮</span></td><td>调整焦距</td></tr>
+    <tr><td><span class="key-badge">ESC</span></td><td>释放鼠标</td></tr>
+  </table>
+</section>
+
+<!-- Download -->
+<section id="download" class="download-section fade-in">
+  <div class="section-label">// DOWNLOAD</div>
+  <h2 class="section-title" style="display:block; text-align:center;">
+    下载游戏
+  </h2>
+  <p style="color:var(--text-dim); max-width:500px; margin:0 auto; font-size:0.95rem;">
+    准备好面对后室的恐惧了吗？<br>下载最新版本，开始你的探索。
+  </p>
+
+  <a class="download-btn" href="https://github.com/tomlct2015/backrooms/releases/download/v1.0.0/Backrooms.zip" download>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M12 3v13M5 12l7 7 7-7"/>
+      <path d="M3 20h18"/>
+    </svg>
+    <span>下载 Windows 版</span>
+  </a>
+
+  <div class="download-info">
+    版本 1.0 &nbsp;|&nbsp; Windows 10/11 (64-bit) &nbsp;|&nbsp; 免费游玩
+  </div>
+
+  <div class="sys-req">
+    <h3>系统需求</h3>
+    <ul class="sys-req-list">
+      <li><strong>操作系统</strong> Windows 10 / 11 (64-bit)</li>
+      <li><strong>处理器</strong> Intel i5 / AMD Ryzen 5 或更高</li>
+      <li><strong>内存</strong> 8 GB RAM</li>
+      <li><strong>显卡</strong> 支持 DirectX 12 的独显 / 集显</li>
+      <li><strong>存储空间</strong> 500 MB 可用空间</li>
+      <li><strong>引擎</strong> Godot 4.6 (Forward Plus)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>THE BACKROOMS &copy; 2025 &mdash; A Godot 4.6 Horror Survival Experience</p>
+  <p style="margin-top:0.5rem; opacity:0.5;">如果你在现实世界中不小心 "切出" 了边界……</p>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
